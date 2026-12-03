@@ -14,6 +14,7 @@ use App\States\Story\InBook;
 use App\States\Story\Shared;
 use App\States\Story\StoryState;
 use App\Support\QuestionWording;
+use App\Support\SpokenFrench;
 use Carbon\CarbonImmutable;
 use Database\Factories\StoryFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -302,6 +303,22 @@ final class Story extends Model implements HasMedia
         }
 
         return QuestionWording::forProject($question, $this->project, $this->narrator->grammatical_gender);
+    }
+
+    /**
+     * La question telle qu'une voix la lit au téléphone : sans point médian,
+     * qu'une voix de synthèse prononce « point milieu ». Le corpus se résout en
+     * mode oral ; un texte écrit à la main passe par le dernier filet.
+     */
+    public function spokenQuestionText(): ?string
+    {
+        $text = $this->custom_question_text ?? $this->question_text;
+
+        if ($text === null && $this->question !== null) {
+            $text = QuestionWording::forProject($this->question, $this->project, $this->narrator->grammatical_gender, spoken: true);
+        }
+
+        return $text === null ? null : SpokenFrench::withoutMiddleDots($text);
     }
 
     /** @return array<string, string> */

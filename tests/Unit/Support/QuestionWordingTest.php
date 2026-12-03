@@ -27,6 +27,26 @@ it('prend la forme neutre écrite quand le féminin ne prolonge pas le masculin'
         ->and(QuestionWording::resolve('heureu{x|se|x·se}', GrammaticalGender::Masculine))->toBe('heureux');
 });
 
+it('dit à voix haute ce que le point médian écrit, sans le prononcer', function (string $template, string $spoken): void {
+    // Au téléphone, quand le genre est inconnu : un mot quand les deux formes
+    // sonnent pareil, les deux quand on les entend différemment.
+    expect(QuestionWording::resolve($template, null, 'Léa', spoken: true))->toBe($spoken);
+})->with([
+    ['Où êtes-vous né{|e} ?', 'Où êtes-vous née ?'],
+    ['De quoi êtes-vous le plus {fier|fière|fier·ère} ?', 'De quoi êtes-vous le plus fière ?'],
+    ['Étiez-vous heureu{x|se|x·se} ?', 'Étiez-vous heureux ou heureuse ?'],
+    ['Avez-vous été surpris{|e} ?', 'Avez-vous été surpris ou surprise ?'],
+    // Une forme neutre sans point médian se dit telle quelle.
+    ['Parlez-moi de votre grand-{père|mère|parent}.', 'Parlez-moi de votre grand-parent.'],
+    // Le marqueur de l'acheteur suit la même règle.
+    ['{{prénom}} est arrivé{{|e}} un dimanche.', 'Léa est arrivée un dimanche.'],
+]);
+
+it('accorde à voix haute comme à l’écrit quand le genre est connu', function (): void {
+    expect(QuestionWording::resolve('Étiez-vous heureu{x|se|x·se} ?', GrammaticalGender::Masculine, spoken: true))
+        ->toBe('Étiez-vous heureux ?');
+});
+
 it('laisse intact un texte sans marqueur', function (): void {
     expect(QuestionWording::resolve('Quel est votre tout premier souvenir ?', GrammaticalGender::Feminine))
         ->toBe('Quel est votre tout premier souvenir ?');

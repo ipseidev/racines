@@ -61,7 +61,7 @@ final class IncomingCallController
             return PhoneVoice::respond($twiml);
         }
 
-        $question = (string) $caller->story->questionText();
+        $question = (string) $caller->story->spokenQuestionText();
         $recording = $this->start->handle($caller->story, $callSid);
 
         $twiml->say(__(PhoneVoice::key('greeting', $project), ['name' => $name, 'brand' => Brand::shortName()]), $voice);

@@ -9,6 +9,7 @@ use App\Enums\TokenType;
 use App\Models\Narrator;
 use App\Models\PhoneOption;
 use App\Models\Project;
+use App\Models\Question;
 use App\Models\Recording;
 use App\Models\Story;
 use App\Services\Tokens\TokenService;
@@ -110,6 +111,30 @@ it('lit sa question à la narratrice, puis l’écoute sans l’interrompre', fu
         ->and($recording->original_mime)->toBe('audio/wav')
         ->and($recording->isConfirmed())->toBeFalse()
         ->and($recording->device_info)->toMatchArray(['call_sid' => 'CA00000000000000000000000000000001']);
+});
+
+it('ne prononce jamais le point médian quand le genre de la narratrice est inconnu', function (): void {
+    // La voix de synthèse lisait « né·e » comme « né point milieu e ».
+    [$narrator, $story] = phoneNarratorWithQuestion();
+    $narrator->update(['grammatical_gender' => null]);
+
+    $question = Question::factory()->create([
+        'text' => 'Où êtes-vous né{|e}, et étiez-vous heureu{x|se|x·se} enfant ?',
+        'text_tu' => 'Où es-tu né{|e}, et étais-tu heureu{x|se|x·se} enfant ?',
+    ]);
+    $story->update(['question_id' => $question->id, 'custom_question_text' => null]);
+
+    $xml = (string) incomingCall()->getContent();
+
+    expect($xml)->toContain('Où êtes-vous née, et étiez-vous heureux ou heureuse enfant ?')
+        ->and($xml)->not->toContain('·');
+});
+
+it('ne prononce pas le point médian d’une question écrite par un proche', function (): void {
+    phoneNarratorWithQuestion(question: 'Étiez-vous surpris·e de le voir ?');
+
+    expect((string) incomingCall()->getContent())->toContain('Étiez-vous surpris ou surprise de le voir ?')
+        ->not->toContain('·');
 });
 
 it('tutoie quand la famille a choisi le tutoiement', function (): void {
