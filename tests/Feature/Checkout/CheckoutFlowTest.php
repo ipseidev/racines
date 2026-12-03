@@ -92,6 +92,33 @@ it('exige au moins une coordonnée pour le narrateur', function (): void {
     ])->assertSessionHasErrors(['narrator_email', 'narrator_phone']);
 });
 
+/*
+ * Le téléphone opéré n'est pas un canal qu'on choisit à l'étape 2.
+ *
+ * C'est l'option payante D-9, cochée à l'étape 5. Le tunnel proposait
+ * pourtant « Par un opérateur au téléphone » dans la liste des canaux, que la
+ * table `narrators` refuse : le paiement passait, puis le webhook échouait à
+ * créer le narrateur, et la commande n'existait jamais (28 novembre 2026).
+ */
+it('ne propose que les canaux qu’un narrateur peut avoir', function (): void {
+    $this->get('/acheter')
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('channels', fn ($channels): bool => collect($channels)->pluck('value')->all()
+                === Channel::narratorPreferences()),
+        );
+});
+
+it('refuse le téléphone opéré comme canal du narrateur', function (): void {
+    $this->post('/acheter/etape/2', [
+        'narrator_first_name' => 'Jeanne',
+        'narrator_phone' => '06 12 34 56 78',
+        'preferred_channel' => Channel::PhoneOperator->value,
+        'address_form' => 'vous',
+        'narrator_tech_comfort' => 'daily',
+    ])->assertSessionHasErrors('preferred_channel');
+});
+
 it('met un numéro tapé à la française au format international', function (): void {
     // « 06 12 34 56 78 » est ce que tout le monde tape (T-136). Le format
     // international est notre contrainte : on la porte, pas l'acheteur.

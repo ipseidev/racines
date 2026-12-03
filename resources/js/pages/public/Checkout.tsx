@@ -171,8 +171,14 @@ export default function Checkout({
         relationship: text(draft, 'relationship'),
         narrator_email: text(draft, 'narrator_email'),
         narrator_phone: nationalPhone(text(draft, 'narrator_phone')),
-        preferred_channel:
-            text(draft, 'preferred_channel') || (channels[0]?.value ?? ''),
+        // Un brouillon d'avant la correction peut porter un canal que la liste
+        // ne propose plus (le téléphone opéré) : il retombe sur la première
+        // option plutôt que d'afficher l'une et d'envoyer l'autre.
+        preferred_channel: channels.some(
+            (channel) => channel.value === text(draft, 'preferred_channel'),
+        )
+            ? text(draft, 'preferred_channel')
+            : (channels[0]?.value ?? ''),
         address_form:
             text(draft, 'address_form') || (addressForms[0]?.value ?? ''),
         narrator_tech_comfort: text(draft, 'narrator_tech_comfort'),

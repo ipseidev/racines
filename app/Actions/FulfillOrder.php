@@ -273,7 +273,7 @@ final readonly class FulfillOrder
             'display_name' => (string) $draft->value('narrator_first_name'),
             'email' => $draft->value('narrator_email'),
             'phone_e164' => $draft->value('narrator_phone'),
-            'preferred_channel' => Channel::from((string) $draft->value('preferred_channel', Channel::Sms->value)),
+            'preferred_channel' => self::narratorChannel($draft),
             'tech_comfort' => $draft->value('narrator_tech_comfort'),
         ]);
 
@@ -291,6 +291,39 @@ final readonly class FulfillOrder
         ]);
 
         return $project->refresh();
+    }
+
+    /**
+     * Le canal du narrateur, tel que la table `narrators` l'accepte.
+     *
+     * **Un paiement ne doit jamais échouer sur un champ du brouillon.** Le
+     * tunnel a longtemps proposé « Par un opérateur au téléphone » comme
+     * canal, que la table refuse : le 28 novembre 2026, une commande payée a
+     * fait répondre 500 au webhook à chaque essai de Stripe, la transaction
+     * s'annulait, et l'acheteuse n'a rien reçu. L'étape 2 refuse désormais ce
+     * canal, mais un brouillon enregistré avant la correction le porte encore.
+     *
+     * Ce qui n'est pas un canal de narrateur se rabat sur les coordonnées
+     * connues : les deux si on a les deux, sinon la seule qu'on a. L'appel par
+     * un opérateur, lui, est l'option D-9 : elle vit dans `phone_options`, pas
+     * dans ce champ.
+     */
+    private static function narratorChannel(CheckoutDraft $draft): Channel
+    {
+        $chosen = (string) $draft->value('preferred_channel', Channel::Sms->value);
+
+        if (in_array($chosen, Channel::narratorPreferences(), true)) {
+            return Channel::from($chosen);
+        }
+
+        $email = $draft->value('narrator_email') !== null;
+        $phone = $draft->value('narrator_phone') !== null;
+
+        return match (true) {
+            $email && $phone => Channel::Both,
+            $email => Channel::Email,
+            default => Channel::Sms,
+        };
     }
 
     /**

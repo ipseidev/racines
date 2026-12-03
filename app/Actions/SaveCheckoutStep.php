@@ -50,7 +50,9 @@ final class SaveCheckoutStep
                 // part où partir, et le projet meurt avant de commencer.
                 'narrator_email' => ['nullable', 'email:rfc', 'required_without:narrator_phone'],
                 'narrator_phone' => ['nullable', 'string', 'regex:/^\+[1-9]\d{7,14}$/', 'required_without:narrator_email'],
-                'preferred_channel' => ['required', new Enum(Channel::class)],
+                // Les seuls canaux qu'un narrateur peut avoir : le
+                // téléphone opéré se prend à l'étape 5, pas ici.
+                'preferred_channel' => ['required', Rule::in(Channel::narratorPreferences())],
                 'address_form' => ['required', new Enum(AddressForm::class)],
                 'narrator_tech_comfort' => $self
                     ? ['nullable', new Enum(TechComfort::class)]

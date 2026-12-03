@@ -92,7 +92,11 @@ final readonly class CheckoutController
                 'cap' => PhoneOptionOffer::cap(),
             ],
             'giftVariant' => app(GiftExperience::class)->resolve(),
-            'channels' => Options::of(Channel::class),
+            // L'un, l'autre, ou les deux : jamais le téléphone opéré, qui est
+            // l'option D-9 de l'étape 5 et que la table `narrators` refuse.
+            // Le proposer ici laissait payer une commande que le webhook ne
+            // pouvait pas créer (28 novembre 2026, comme T-234 pour l'accueil).
+            'channels' => Options::only(Channel::class, Channel::narratorPreferences()),
             'addressForms' => Options::of(AddressForm::class),
             'techComforts' => Options::of(TechComfort::class),
             'giftSendHour' => $settings->gift_send_hour,
