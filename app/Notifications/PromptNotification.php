@@ -10,6 +10,7 @@ use App\Notifications\Channels\SmsChannel;
 use App\Notifications\Channels\TrackedMailChannel;
 use App\Support\Brand;
 use App\Support\Links;
+use App\Support\PhoneLine;
 use App\Support\SmsLength;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -60,11 +61,23 @@ final class PromptNotification extends Notification implements TracksDelivery
         $brand = Brand::shortName();
         $firstName = (string) ($notifiable->first_name ?? '');
 
-        $render = fn (string $name): string => __('notifications.prompt.sms', [
-            'name' => $name,
-            'brand' => $brand,
-            'link' => $link,
-        ]);
+        // L'option téléphone ajoute le numéro à appeler ; elle ne retire pas
+        // le lien : on peut répondre en ligne une semaine, au téléphone la
+        // suivante.
+        $phone = PhoneLine::serves($this->story->project_id) ? PhoneLine::display() : null;
+
+        $render = fn (string $name): string => $phone === null
+            ? __('notifications.prompt.sms', [
+                'name' => $name,
+                'brand' => $brand,
+                'link' => $link,
+            ])
+            : __('notifications.prompt.sms_phone', [
+                'name' => $name,
+                'brand' => $brand,
+                'phone' => $phone,
+                'link' => $link,
+            ]);
 
         $body = $render($firstName);
 
@@ -86,6 +99,7 @@ final class PromptNotification extends Notification implements TracksDelivery
                 'question' => $this->story->questionText(),
                 'link' => $this->link(),
                 'brand' => Brand::name(),
+                'phone' => PhoneLine::serves($this->story->project_id) ? PhoneLine::display() : null,
             ]);
     }
 

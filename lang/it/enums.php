@@ -79,6 +79,7 @@ return [
     'recording_source' => [
         'browser' => 'Browser',
         'phone_operator' => 'Telefonata',
+        'phone' => 'Chiamata automatica',
         'upload_admin' => 'Caricato dall’assistenza',
     ],
 

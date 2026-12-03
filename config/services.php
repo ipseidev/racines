@@ -228,6 +228,13 @@ return [
         // Numéro de repli, utilisé là où l'expéditeur alphanumérique est
         // refusé par l'opérateur (doc 04 §9, règle de décision du bloc 05).
         'from' => env('TWILIO_FROM'),
+        // Le numéro qu'on appelle pour raconter (enregistrement par
+        // téléphone). Par défaut celui des SMS : une seule ligne à retenir,
+        // celle dont les messages arrivent déjà.
+        'voice_number' => env('TWILIO_VOICE_NUMBER', env('TWILIO_FROM')),
+        // La voix de synthèse qui lit les questions. Jamais une voix clonée :
+        // une voix de catalogue, annoncée comme telle à chaque appel.
+        'voice' => env('TWILIO_VOICE', 'Polly.Lea-Neural'),
     ],
 
     /*

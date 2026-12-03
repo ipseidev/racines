@@ -58,6 +58,20 @@ return [
     ],
 
     // Durées de vie des jetons (glossaire §4, doc 04 §12)
+    /*
+     * Enregistrement par téléphone, sans opérateur.
+     *
+     * Une demi-heure au plus par appel : la narratrice ne voit pas de
+     * minuteur, et couper au milieu d'une phrase serait pire qu'un long
+     * fichier. Le silence n'arrête rien (`timeout="0"`) ; c'est elle qui
+     * raccroche. Sous trois secondes, l'appel n'a rien dit — un « allô ? » ou
+     * un raccroché après le bip — et n'en fait pas une histoire.
+     */
+    'phone' => [
+        'max_seconds' => (int) env('PHONE_MAX_SECONDS', 1800),
+        'min_answer_seconds' => 3,
+    ],
+
     'tokens' => [
         'record_days' => 30,
         /*

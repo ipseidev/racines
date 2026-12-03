@@ -14,6 +14,8 @@ use App\Services\Sms\FakeSmsSender;
 use App\Services\Sms\SmsSender;
 use App\Services\Storage\FakeMediaStorage;
 use App\Services\Storage\MediaStorage;
+use App\Services\Voice\FakeVoiceRecordings;
+use App\Services\Voice\VoiceRecordings;
 use App\States\Story\Validated;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -140,6 +142,14 @@ function fakeMediaStorage(): FakeMediaStorage
     app()->instance(MediaStorage::class, $storage);
 
     return $storage;
+}
+
+function fakeVoiceRecordings(): FakeVoiceRecordings
+{
+    $recordings = new FakeVoiceRecordings;
+    app()->instance(VoiceRecordings::class, $recordings);
+
+    return $recordings;
 }
 
 /**

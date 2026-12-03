@@ -19,6 +19,7 @@ use App\Models\Story;
 use App\Models\User;
 use App\Settings\PilotSettings;
 use App\States\Story\Proposed;
+use App\Support\PhoneLine;
 use Database\Seeders\QuestionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
@@ -256,4 +257,20 @@ it('réémet un mot de passe sans toucher au décor', function (): void {
 
 it('refuse de réémettre quand il n’y a pas de décor', function (): void {
     $this->artisan('prod:demo --motdepasse')->assertFailed();
+});
+
+it('prend l’option téléphone avec --ligne, pour essayer la ligne', function (): void {
+    config()->set('services.twilio.voice_number', '+33939206016');
+
+    $this->artisan('prod:demo --force --email=moi@exemple.fr --ligne')->assertSuccessful();
+
+    expect(PhoneLine::serves(Project::query()->sole()))->toBeTrue();
+});
+
+it('ne prend pas l’option téléphone sans --ligne', function (): void {
+    config()->set('services.twilio.voice_number', '+33939206016');
+
+    $this->artisan('prod:demo --force --email=moi@exemple.fr')->assertSuccessful();
+
+    expect(PhoneLine::serves(Project::query()->sole()))->toBeFalse();
 });

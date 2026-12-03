@@ -44,6 +44,8 @@ use App\Services\Transcription\DeepgramProvider;
 use App\Services\Transcription\FakeTranscriptionProvider;
 use App\Services\Transcription\GladiaProvider;
 use App\Services\Transcription\TranscriptionProvider;
+use App\Services\Voice\TwilioVoiceRecordings;
+use App\Services\Voice\VoiceRecordings;
 use App\Support\Brand;
 use App\Support\LocalizedRoutes;
 use Carbon\CarbonImmutable;
@@ -126,6 +128,7 @@ final class AppServiceProvider extends ServiceProvider
 
         $this->configureRateLimiters();
         $this->configureSmsSender();
+        $this->configureVoiceRecordings();
         $this->configureMediaStorage();
         $this->configureBook();
         $this->configureTranscription();
@@ -527,6 +530,18 @@ final class AppServiceProvider extends ServiceProvider
      * enverrait les codes dans `storage/logs` au lieu de les envoyer aux
      * narrateurs, sans que personne s'en aperçoive.
      */
+    /**
+     * Les enregistrements d'appel chez Twilio. Les tests y substituent
+     * `FakeVoiceRecordings` ; aucun ne doit atteindre le réseau.
+     */
+    private function configureVoiceRecordings(): void
+    {
+        $this->app->singleton(VoiceRecordings::class, fn (): VoiceRecordings => new TwilioVoiceRecordings(
+            (string) config('services.twilio.sid'),
+            (string) config('services.twilio.token'),
+        ));
+    }
+
     private function configureSmsSender(): void
     {
         $this->app->singleton(SmsSender::class, function (): SmsSender {

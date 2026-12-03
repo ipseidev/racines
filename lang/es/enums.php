@@ -79,6 +79,7 @@ return [
     'recording_source' => [
         'browser' => 'Navegador',
         'phone_operator' => 'Llamada telefónica',
+        'phone' => 'Llamada automática',
         'upload_admin' => 'Subido por el equipo de soporte',
     ],
 

@@ -97,6 +97,10 @@ return [
         // ne le tronque pas, et la seule où la phrase a été lue avant que le
         // doigt touche l'écran.
         'sms' => ':name, votre question de la semaine de :brand vous attend : :link',
+        // Pour qui a l'option téléphone : le numéro avant le lien, qui reste
+        // en dernier pour la même raison que ci-dessus.
+        'sms_phone' => ':name, votre question de :brand vous attend. Appelez le :phone ou ouvrez :link',
+        'phone' => 'Vous pouvez aussi répondre par téléphone, sans rien installer : appelez le :phone depuis votre téléphone habituel. Une voix vous lira la question, puis vous n’aurez qu’à parler.',
         'button' => 'Répondre en parlant',
         'no_password' => 'Cette page ne vous demandera jamais de mot de passe ni de paiement.',
         'help' => 'Une question ? Écrivez-nous à :email.',

@@ -45,7 +45,6 @@ final readonly class CompleteRecording
         ?float $clientDurationSeconds = null,
     ): bool {
         $declared = collect($recording->segments ?? [])->keyBy('number');
-        $total = 0;
         $confirmedSegments = [];
 
         foreach ($segments as $segment) {
@@ -72,7 +71,6 @@ final readonly class CompleteRecording
                 return false;
             }
 
-            $total += $object->bytes;
             $confirmedSegments[] = [
                 'number' => $segment['number'],
                 'upload_id' => $known['upload_id'],
@@ -82,11 +80,32 @@ final readonly class CompleteRecording
             ];
         }
 
+        return $this->confirm($recording, $confirmedSegments, $clientDurationSeconds);
+    }
+
+    /**
+     * Confirme un enregistrement dont chaque segment a été vérifié par un
+     * `HeadObject`, et le fait avancer.
+     *
+     * Le navigateur y arrive après ses envois en plusieurs parts, le
+     * téléphone après le dépôt du fichier de Twilio : deux chemins d'entrée,
+     * une seule confirmation, pour que l'invariant du bloc 04 n'ait qu'un
+     * endroit où vivre.
+     *
+     * @param  list<array{number: int, key: string, bytes: int, etag: string, upload_id?: string, provider_sid?: string}>  $confirmedSegments
+     */
+    public function confirm(
+        Recording $recording,
+        array $confirmedSegments,
+        ?float $clientDurationSeconds = null,
+    ): bool {
         if ($confirmedSegments === []) {
             $this->markFailed($recording, 'no segment submitted');
 
             return false;
         }
+
+        $total = array_sum(array_map(fn (array $segment): int => $segment['bytes'], $confirmedSegments));
 
         // La borne suit la nature : une vidéo de vingt minutes dépasse de
         // loin celle du son, et lui appliquer celle du son ferait refuser,

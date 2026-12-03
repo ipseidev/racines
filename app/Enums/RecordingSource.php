@@ -10,7 +10,10 @@ use App\Concerns\HasTranslatedLabel;
  * D'où vient l'audio.
  *
  * `phone_operator` est l'option payante D-9, opérée par un humain ;
- * `upload_admin` couvre le rattrapage par le support, sur demande écrite.
+ * `phone` est la même option sans opérateur : la narratrice appelle le
+ * numéro, une voix de synthèse lit sa question et l'appel enregistre sa
+ * réponse ; `upload_admin` couvre le rattrapage par le support, sur demande
+ * écrite.
  */
 enum RecordingSource: string
 {
@@ -18,5 +21,6 @@ enum RecordingSource: string
 
     case Browser = 'browser';
     case PhoneOperator = 'phone_operator';
+    case Phone = 'phone';
     case UploadAdmin = 'upload_admin';
 }

@@ -28,6 +28,8 @@ final class FakeMediaStorage implements MediaStorage
     /** @var list<string> */
     private array $deleted = [];
 
+    private bool $losesWrites = false;
+
     public function createMultipartUpload(string $key, string $mime): string
     {
         $uploadId = 'upload-'.count($this->uploads) + 1;
@@ -120,8 +122,21 @@ final class FakeMediaStorage implements MediaStorage
         return ($this->objects[$key] ?? throw ObjectNotStored::at($key, 'fake'))['contents'];
     }
 
+    /**
+     * Les dépôts suivants se perdent sans erreur : le cas d'un objet que le
+     * stockage n'a jamais reçu, et que seul `head()` révèle.
+     */
+    public function loseWrites(): void
+    {
+        $this->losesWrites = true;
+    }
+
     public function put(string $key, string $contents, ?string $mime = null): void
     {
+        if ($this->losesWrites) {
+            return;
+        }
+
         $this->objects[$key] = ['contents' => $contents, 'mime' => $mime];
     }
 

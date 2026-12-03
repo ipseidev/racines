@@ -20,6 +20,10 @@
 {{ __('notifications.prompt.button') }}
 </x-mail::button>
 
+@if (! empty($phone))
+{{ __('notifications.prompt.phone', ['phone' => $phone]) }}
+
+@endif
 {{ __('notifications.prompt.no_password') }}
 
 {{ __('notifications.prompt.signature', ['brand' => $brand]) }}

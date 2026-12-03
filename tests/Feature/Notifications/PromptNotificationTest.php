@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Enums\Channel;
 use App\Enums\TokenType;
+use App\Models\PhoneOption;
 use App\Models\Story;
 use App\Notifications\PromptNotification;
 use App\Services\Sms\FakeSmsSender;
@@ -152,4 +153,33 @@ it('part réellement sur le canal choisi', function (): void {
     $narrator->notify($notification);
 
     $sender->assertSentTo('+33600000012', '/r/');
+});
+
+/*
+ * L'option téléphone : la narratrice doit savoir quel numéro appeler.
+ *
+ * Le numéro s'ajoute au lien, il ne le remplace pas — elle peut répondre en
+ * ligne une semaine et au téléphone la suivante.
+ */
+it('donne le numéro à appeler à qui a l’option téléphone', function (): void {
+    config()->set('services.twilio.voice_number', '+33939206016');
+    [$notification, $narrator, $story] = promptFor(['first_name' => 'Marie Andrée']);
+    PhoneOption::factory()->create(['project_id' => $story->project_id]);
+
+    $sms = $notification->toSms($narrator);
+    $mail = (string) $notification->toMail($narrator)->render();
+
+    expect($sms)->toContain('09 39 20 60 16')
+        ->and($sms)->toContain('Marie Andrée')
+        ->and(SmsLength::exceedsSingleSegment($sms))->toBeFalse()
+        ->and($sms)->toEndWith($notification->link())
+        ->and($mail)->toContain('09 39 20 60 16');
+});
+
+it('ne parle pas du téléphone à qui n’a pas l’option', function (): void {
+    config()->set('services.twilio.voice_number', '+33939206016');
+    [$notification, $narrator] = promptFor();
+
+    expect($notification->toSms($narrator))->not->toContain('09 39 20 60 16')
+        ->and((string) $notification->toMail($narrator)->render())->not->toContain('09 39 20 60 16');
 });

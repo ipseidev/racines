@@ -87,6 +87,7 @@ final class ProductionDemo extends Command
         {--proches=2 : combien de proches inviter, sur des alias + de la même boîte}
         {--motdepasse : réémet le mot de passe du compte acheteur, sans toucher au décor}
         {--question : la première question, sans attendre le lendemain}
+        {--ligne : avec l’option téléphone, pour appeler la ligne depuis ce numéro}
         {--purge : efface le décor précédent et s’arrête là}
         {--force : sans demander confirmation}';
 
@@ -445,7 +446,10 @@ final class ProductionDemo extends Command
                 'gift_message' => self::GIFT_MESSAGE,
                 'extra_copies' => 0,
                 'ebook' => false,
-                'phone_option' => false,
+                // Avec `--ligne`, le décor prend l'option téléphone : le
+                // numéro du narrateur est alors reconnu quand il appelle la
+                // ligne, et la question envoyée lui est lue.
+                'phone_option' => $this->option('ligne') === true,
                 'accepts_terms' => true,
                 // Le service commence tout de suite : sans ce consentement,
                 // `service_started_at` reste nul et le décor n'éprouve pas ce
